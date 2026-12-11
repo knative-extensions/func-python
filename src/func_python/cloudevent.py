@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-import signal
 
 import hypercorn.config
 import hypercorn.asyncio
@@ -84,15 +83,8 @@ class ASGIApplication():
         return asyncio.run(self._serve(cfg))
 
     async def _serve(self, cfg):
-        loop = asyncio.get_event_loop()
-        loop.add_signal_handler(signal.SIGINT, self._handle_signal)
-        loop.add_signal_handler(signal.SIGTERM, self._handle_signal)
-
+        # Hypercorn handles SIGINT and SIGTERM, on Windows too.
         await hypercorn.asyncio.serve(self, cfg)
-
-    def _handle_signal(self):
-        logging.info("Signal received: initiating shutdown")
-        self.stop_event.set()
 
     async def on_start(self):
         """on_start handles the ASGI server start event, delegating control
