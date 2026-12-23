@@ -1,2 +1,2 @@
 # Tools that the workflows install. Dependabot keeps the versions current.
-poetry==2.5.1
+poetry==2.5.3
